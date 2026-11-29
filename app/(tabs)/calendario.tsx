@@ -175,18 +175,18 @@ export default function Calendario() {
     const pulgarHover = tema.primary;
     el.textContent = `
       #lista-turnos { scrollbar-gutter: stable; }
-      #lista-turnos::-webkit-scrollbar { width: 10px; }
-      #lista-turnos::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
-      #lista-turnos::-webkit-scrollbar-thumb {
+      #lista-turnos::-webkit-scrollbar, #columna-calendario::-webkit-scrollbar { width: 10px; }
+      #lista-turnos::-webkit-scrollbar-track, #columna-calendario::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+      #lista-turnos::-webkit-scrollbar-thumb, #columna-calendario::-webkit-scrollbar-thumb {
         background-color: ${pulgar};
         border-radius: 10px;
         border: 2px solid transparent;
         background-clip: padding-box;
         min-height: 48px;
       }
-      #lista-turnos::-webkit-scrollbar-thumb:hover { background-color: ${pulgarHover}; background-clip: padding-box; }
+      #lista-turnos::-webkit-scrollbar-thumb:hover, #columna-calendario::-webkit-scrollbar-thumb:hover { background-color: ${pulgarHover}; background-clip: padding-box; }
       @supports not selector(::-webkit-scrollbar) {
-        #lista-turnos { scrollbar-width: thin; scrollbar-color: ${pulgar} transparent; }
+        #lista-turnos, #columna-calendario { scrollbar-width: thin; scrollbar-color: ${pulgar} transparent; }
       }
     `;
   }, [tema.primary]);
@@ -662,7 +662,8 @@ export default function Calendario() {
       <Envoltorio
         style={esAncho ? [styles.colCalendario, { width: anchoColCalendario }] : null}
         onLayout={esAncho ? (e: any) => setAlturaCalendario(e.nativeEvent.layout.height) : undefined}
-        {...(esAncho ? { showsVerticalScrollIndicator: false } : {})}
+        nativeID="columna-calendario"
+        {...(esAncho ? { showsVerticalScrollIndicator: true } : {})}
       >
       <Calendar
         key={`${TAM_DIA}-${margenRenglon}-${compacto}-${esAncho}`}
