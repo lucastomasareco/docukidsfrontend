@@ -160,6 +160,36 @@ export default function Calendario() {
     if (esAncho) { moverCalendario(false); return; }
     moverCalendario(busqueda.trim().length > 0);
   }, [busqueda, esAncho, moverCalendario]);
+  // Barra de desplazamiento fina y del color del tema para la lista de turnos (solo web, pantalla ancha).
+  // Sirve en portátiles sin mouse: se puede arrastrar o tocar en vez de depender de las flechas.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const ID = 'estilo-barra-turnos';
+    let el = document.getElementById(ID) as HTMLStyleElement | null;
+    if (!el) {
+      el = document.createElement('style');
+      el.id = ID;
+      document.head.appendChild(el);
+    }
+    const pulgar = colorConOpacidad(tema.primary, 0.75);
+    const pulgarHover = tema.primary;
+    el.textContent = `
+      #lista-turnos { scrollbar-gutter: stable; }
+      #lista-turnos::-webkit-scrollbar { width: 10px; }
+      #lista-turnos::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+      #lista-turnos::-webkit-scrollbar-thumb {
+        background-color: ${pulgar};
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        min-height: 48px;
+      }
+      #lista-turnos::-webkit-scrollbar-thumb:hover { background-color: ${pulgarHover}; background-clip: padding-box; }
+      @supports not selector(::-webkit-scrollbar) {
+        #lista-turnos { scrollbar-width: thin; scrollbar-color: ${pulgar} transparent; }
+      }
+    `;
+  }, [tema.primary]);
   const [alturaLista, setAlturaLista] = useState(0);
   const [alturas, setAlturas] = useState<Record<number, number>>({});
   // Alto del aviso "No tenés turnos próximos", que va arriba de la lista y la empuja hacia abajo.
@@ -679,7 +709,8 @@ export default function Calendario() {
         <Animated.FlatList
           data={cargando || error ? [] : filas}
           keyExtractor={(item: Fila) => String(item.id)}
-          showsVerticalScrollIndicator={false}
+          nativeID="lista-turnos"
+          showsVerticalScrollIndicator={esAncho}
           scrollEventThrottle={16}
           onContentSizeChange={(_w: number, h: number) => { altoContenidoRef.current = h; }}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
@@ -705,7 +736,13 @@ export default function Calendario() {
               tintColor={tema.primary}
             />
           }
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingBottom: 100,
+            // Celular: garantiza que siempre haya algo de recorrido para deslizar,
+            // así el calendario se pliega igual en pantallas altas o con pocos turnos.
+            minHeight: esAncho ? undefined : alturaLista + altoCalMovil + 80,
+          }}
           ListHeaderComponent={
             hayCabecera ? (
               <View onLayout={(e) => setAlturaCabecera(Math.round(e.nativeEvent.layout.height))}>
