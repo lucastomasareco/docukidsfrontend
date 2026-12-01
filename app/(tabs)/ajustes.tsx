@@ -55,6 +55,10 @@ function Seccion({
   );
 }
 
+// Mostrar el correo de la cuenta de Google conectada en la tarjeta de Google.
+// Si más adelante hay que quitarlo, alcanza con poner esto en false.
+const MOSTRAR_CORREO_GOOGLE = true;
+
 export default function Ajustes() {
   const { cerrarSesion, eliminarCuenta, cambiarContrasena, session } = useAuth();
   const { temaId, tema, cambiarTema } = useTheme();
@@ -99,6 +103,8 @@ export default function Ajustes() {
   const [errorEstado, setErrorEstado] = useState<ErrorAmigable | null>(null);
   // null = todavía no sabemos; true/false = lo que dice el backend.
   const [conectado, setConectado] = useState<boolean | null>(null);
+  // Correo de la cuenta de Google conectada (null = no se sabe; el backend viejo no lo manda).
+  const [correoGoogle, setCorreoGoogle] = useState<string | null>(null);
   // true mientras el usuario está en el navegador autorizando Google.
   const esperandoGoogle = useRef(false);
   const [verEliminar, setVerEliminar] = useState(false);
@@ -110,6 +116,7 @@ export default function Ajustes() {
     try {
       const r = await api.get('/auth/google/status');
       setConectado(!!r.data.conectado);
+      setCorreoGoogle(r.data.conectado && typeof r.data.email === 'string' && r.data.email ? r.data.email : null);
       setErrorEstado(null);
       return !!r.data.conectado;
     } catch (e) {
@@ -489,124 +496,6 @@ export default function Ajustes() {
       
       
             <ScrollView contentContainerStyle={styles.container}>
-        {/* ---------- CUENTA ---------- */}
-
-        <Seccion titulo="Cuenta">
-          <Text style={styles.email}>{session?.user.email}</Text>
-          <TouchableOpacity
-            style={[styles.boton, styles.botonAncho, { backgroundColor: tema.primary }]}
-            onPress={() => setClaveVisible(true)}
-          >
-            <Text style={styles.botonTexto}>Cambiar contraseña</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.boton, styles.botonAncho, { backgroundColor: tema.primary }]}
-            onPress={cerrarSesion}
-          >
-            <Text style={styles.botonTexto}>Cerrar sesión</Text>
-          </TouchableOpacity>
-
-          <View style={styles.divisorCuenta} />
-          <TouchableOpacity
-            onPress={() => setVerEliminar((v) => !v)}
-            style={styles.enlaceEliminar}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: verEliminar }}
-          >
-            <Ionicons name={verEliminar ? 'chevron-down' : 'chevron-forward'} size={18} color="#3F3F3F" />
-            <Text style={styles.enlaceEliminarTexto}>Eliminar mi cuenta</Text>
-          </TouchableOpacity>
-
-          {verEliminar && (
-            <View style={{ alignSelf: 'stretch', gap: 12 }}>
-              <Text style={styles.ayudaAncha}>
-                {esMiembro
-                  ? 'Si querés irte, podés borrar tu cuenta. Saldrás de la familia y se borrará tu usuario; los datos del titular no se tocan.'
-                  : 'Si querés irte, podés borrar tu cuenta. Antes te explicamos qué pasa con tus archivos.'}
-              </Text>
-
-              {!esMiembro && (
-                <View style={[styles.opcionesDrive, { alignSelf: 'stretch' }]}>
-                  <Text style={[styles.opcionesDriveTitulo, { color: tema.textPrimary }]}>
-                    Si eliminás tu cuenta, ¿qué pasa con tus archivos de Google Drive?
-                  </Text>
-                  {[
-                    { valor: false, titulo: 'Conservarlos en mi Drive', detalle: 'Se borra tu cuenta de Docukids, pero la carpeta Docukids y tus archivos siguen en tu Drive.' },
-                    { valor: true, titulo: 'Mandarlos a la papelera de Drive', detalle: 'Además, la carpeta Docukids de tu Drive va a la papelera de Drive. Si volvés a registrarte con la misma cuenta de Google, Docukids te ofrece recuperarla (hasta unos 30 días).' },
-                  ].map((op) => {
-                    const elegida = borrarDrive === op.valor;
-                    return (
-                      <TouchableOpacity
-                        key={String(op.valor)}
-                        style={[styles.opcionDrive, { borderColor: elegida ? tema.primary : '#bbb' }]}
-                        onPress={() => setBorrarDrive(op.valor)}
-                        disabled={eliminando}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: elegida }}
-                      >
-                        <View style={[styles.radioDrive, { borderColor: elegida ? tema.primary : '#888' }]}>
-                          {elegida && <View style={[styles.radioDriveRelleno, { backgroundColor: tema.primary }]} />}
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.opcionDriveTitulo, { color: tema.textPrimary }]}>{op.titulo}</Text>
-                          <Text style={[styles.opcionDriveDetalle, { color: tema.textSecondary }]}>{op.detalle}</Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              )}
-
-              <TouchableOpacity
-                style={[styles.botonEliminar, styles.botonAncho]}
-                onPress={confirmarEliminarCuenta}
-                disabled={eliminando}
-              >
-                <Text style={styles.botonEliminarTexto}>{eliminando ? 'Eliminando…' : 'Eliminar cuenta'}</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </Seccion>
-
-        {/* ---------- GOOGLE ---------- */}
-        <Seccion titulo="Google" subtitulo="Drive y Calendar">
-          {conectado === null && errorEstado ? (
-            <View style={{ alignSelf: 'stretch' }}>
-              <TarjetaError variante="compacta" error={errorEstado} onReintentar={verificarConexion} />
-            </View>
-          ) : (
-            <Text style={styles.estadoGoogle}>
-              {conectado === null
-                ? `${esMiembro ? 'Google del titular' : 'Google'}: comprobando…`
-                : conectado
-                  ? `${esMiembro ? 'Google del titular' : 'Google'}: ✅ Conectado`
-                  : `${esMiembro ? 'Google del titular' : 'Google'}: ⚠️ No conectado`}
-            </Text>
-          )}
-          {esMiembro ? (
-            <Text style={styles.ayudaAncha}>
-              {conectado === false
-                ? 'Tu familia usa la cuenta de Google del titular, y todavía no la conectó. Pedile que lo haga desde Ajustes: hasta entonces no se pueden subir documentos ni agendar turnos.'
-                : 'Tu familia usa la cuenta de Google del titular. Solo el titular puede conectarla o reconectarla.'}
-            </Text>
-          ) : (
-            <>
-              <TouchableOpacity
-                style={[styles.botonGoogle, styles.botonAncho, { backgroundColor: tema.primary }]}
-                onPress={conectarGoogle}
-                disabled={conectando}
-              >
-                <Text style={styles.botonTexto}>
-                  {conectando ? 'Conectando...' : conectado ? 'Reconectar con Google' : 'Conectar con Google'}
-                </Text>
-              </TouchableOpacity>
-              <Text style={styles.ayudaAncha}>
-                Necesario para subir documentos, agendar turnos y recibir avisos por email.
-              </Text>
-            </>
-          )}
-        </Seccion>
-
         {/* ---------- FAMILIA ---------- */}
         <Seccion titulo="Familia" subtitulo="Compartí todo con otras personas">
           {familia === null && cargandoFamilia ? (
@@ -741,7 +630,7 @@ export default function Ajustes() {
           )}
         </Seccion>
 
-                {/* ---------- APARIENCIA ---------- */}
+        {/* ---------- APARIENCIA ---------- */}
         <Seccion titulo="Apariencia" subtitulo="Elegí los colores de la app">
           <TouchableOpacity
             style={styles.temaActual}
@@ -783,10 +672,129 @@ export default function Ajustes() {
           )}
         </Seccion>
 
+        {/* ---------- GOOGLE ---------- */}
+        <Seccion titulo="Google" subtitulo="Drive y Calendar">
+          {conectado === null && errorEstado ? (
+            <View style={{ alignSelf: 'stretch' }}>
+              <TarjetaError variante="compacta" error={errorEstado} onReintentar={verificarConexion} />
+            </View>
+          ) : (
+            <Text style={styles.estadoGoogle}>
+              {conectado === null
+                ? `${esMiembro ? 'Google del titular' : 'Google'}: comprobando…`
+                : conectado
+                  ? `${esMiembro ? 'Google del titular' : 'Google'}: ✅ ${MOSTRAR_CORREO_GOOGLE && correoGoogle ? correoGoogle : 'Conectado'}`
+                  : `${esMiembro ? 'Google del titular' : 'Google'}: ⚠️ No conectado`}
+            </Text>
+          )}
+          {esMiembro ? (
+            <Text style={styles.ayudaAncha}>
+              {conectado === false
+                ? 'Tu familia usa la cuenta de Google del titular, y todavía no la conectó. Pedile que lo haga desde Ajustes: hasta entonces no se pueden subir documentos ni agendar turnos.'
+                : 'Tu familia usa la cuenta de Google del titular. Solo el titular puede conectarla o reconectarla.'}
+            </Text>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.botonGoogle, styles.botonAncho, { backgroundColor: tema.primary }]}
+                onPress={conectarGoogle}
+                disabled={conectando}
+              >
+                <Text style={styles.botonTexto}>
+                  {conectando ? 'Conectando...' : conectado ? 'Reconectar con Google' : 'Conectar con Google'}
+                </Text>
+              </TouchableOpacity>
+              <Text style={styles.ayudaAncha}>
+                Necesario para subir documentos, agendar turnos y recibir avisos por email.
+              </Text>
+            </>
+          )}
+        </Seccion>
+
         {/* ---------- PAPELERA ---------- */}
         <Seccion titulo="Papelera" conTarjeta={false}>
           <TarjetaPapelera />
         </Seccion>
+
+        {/* ---------- CUENTA ---------- */}
+
+        <Seccion titulo="Cuenta">
+          <Text style={styles.email}>{session?.user.email}</Text>
+          <TouchableOpacity
+            style={[styles.boton, styles.botonAncho, { backgroundColor: tema.primary }]}
+            onPress={() => setClaveVisible(true)}
+          >
+            <Text style={styles.botonTexto}>Cambiar contraseña</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.boton, styles.botonAncho, { backgroundColor: tema.primary }]}
+            onPress={cerrarSesion}
+          >
+            <Text style={styles.botonTexto}>Cerrar sesión</Text>
+          </TouchableOpacity>
+
+          <View style={styles.divisorCuenta} />
+          <TouchableOpacity
+            onPress={() => setVerEliminar((v) => !v)}
+            style={[styles.botonEliminar, styles.botonAncho, styles.botonEliminarDesplegable]}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verEliminar }}
+          >
+            <Text style={styles.botonEliminarTexto}>Eliminar mi cuenta</Text>
+            <Ionicons name={verEliminar ? 'chevron-up' : 'chevron-down'} size={18} color="#c62828" />
+          </TouchableOpacity>
+
+          {verEliminar && (
+            <View style={{ alignSelf: 'stretch', gap: 12 }}>
+              <Text style={styles.ayudaAncha}>
+                {esMiembro
+                  ? 'Si querés irte, podés borrar tu cuenta. Saldrás de la familia y se borrará tu usuario; los datos del titular no se tocan.'
+                  : 'Si querés irte, podés borrar tu cuenta. Antes te explicamos qué pasa con tus archivos.'}
+              </Text>
+
+              {!esMiembro && (
+                <View style={[styles.opcionesDrive, { alignSelf: 'stretch' }]}>
+                  <Text style={[styles.opcionesDriveTitulo, { color: tema.textPrimary }]}>
+                    Si eliminás tu cuenta, ¿qué pasa con tus archivos de Google Drive?
+                  </Text>
+                  {[
+                    { valor: false, titulo: 'Conservarlos en mi Drive', detalle: 'Se borra tu cuenta de Docukids, pero la carpeta Docukids y tus archivos siguen en tu Drive.' },
+                    { valor: true, titulo: 'Mandarlos a la papelera de Drive', detalle: 'Además, la carpeta Docukids de tu Drive va a la papelera de Drive. Si volvés a registrarte con la misma cuenta de Google, Docukids te ofrece recuperarla (hasta unos 30 días).' },
+                  ].map((op) => {
+                    const elegida = borrarDrive === op.valor;
+                    return (
+                      <TouchableOpacity
+                        key={String(op.valor)}
+                        style={[styles.opcionDrive, { borderColor: elegida ? tema.primary : '#bbb' }]}
+                        onPress={() => setBorrarDrive(op.valor)}
+                        disabled={eliminando}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: elegida }}
+                      >
+                        <View style={[styles.radioDrive, { borderColor: elegida ? tema.primary : '#888' }]}>
+                          {elegida && <View style={[styles.radioDriveRelleno, { backgroundColor: tema.primary }]} />}
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.opcionDriveTitulo, { color: tema.textPrimary }]}>{op.titulo}</Text>
+                          <Text style={[styles.opcionDriveDetalle, { color: tema.textSecondary }]}>{op.detalle}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[styles.botonEliminar, styles.botonAncho]}
+                onPress={confirmarEliminarCuenta}
+                disabled={eliminando}
+              >
+                <Text style={styles.botonEliminarTexto}>{eliminando ? 'Eliminando…' : 'Eliminar cuenta'}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </Seccion>
+
       </ScrollView>
 
       <Modal visible={unirseVisible} transparent animationType="fade" onRequestClose={cerrarUnirseSiLibre} statusBarTranslucent>
@@ -953,6 +961,7 @@ const styles = StyleSheet.create({
   opcionDriveDetalle: { fontSize: 13, marginTop: 2 },
   radioDrive: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, marginRight: 12, alignItems: 'center', justifyContent: 'center' },
   radioDriveRelleno: { width: 10, height: 10, borderRadius: 5 },
+  botonEliminarDesplegable: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   botonEliminar: { borderWidth: 2, borderColor: '#c62828', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8, marginTop: 4 },
   fondoModal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 },
   tarjetaModal: { backgroundColor: '#fff', borderRadius: 12, padding: 20 },
