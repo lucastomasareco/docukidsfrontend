@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad – DocuKids</title>
+<style>
+  :root { --fondo: #e9f3ef; --tarjeta: #f5ecd7; --acento: #7fd6d6; --texto: #1c1c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+         color: var(--texto); background: linear-gradient(135deg, #bfe6f2, var(--fondo) 60%, #f3ead6);
+         line-height: 1.6; min-height: 100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  .tarjeta { background: var(--tarjeta); border: 2px solid var(--acento); border-radius: 16px; padding: 24px; }
+  h1 { margin-top: 0; font-size: 1.7rem; }
+  h2 { margin-top: 1.6em; font-size: 1.2rem; }
+  a { color: #0b6b6b; }
+  .fecha { font-size: .9rem; opacity: .8; }
+  ul { padding-left: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+<div class="tarjeta">
+  <h1>Política de privacidad de DocuKids</h1>
+  <p class="fecha">Última actualización: 1 de diciembre de 2026</p>
+
+  <p>DocuKids (<a href="https://docukids.vercel.app">docukids.vercel.app</a>) es una aplicación para que las familias
+  guarden los documentos de sus hijos (por ejemplo, vacunas, estudios o autorizaciones), reciban avisos de
+  vencimiento y organicen turnos. Esta página explica qué datos usamos y para qué.</p>
+
+  <h2>1. Qué datos recopilamos</h2>
+  <ul>
+    <li><strong>Cuenta:</strong> tu correo electrónico y tu contraseña (la contraseña la gestiona el servicio de autenticación; nosotros no la vemos).</li>
+    <li><strong>Datos que cargás vos:</strong> nombre y fecha de nacimiento de tus hijos, nombres de carpetas, documentos y turnos (fecha, hora y lugar).</li>
+    <li><strong>Datos de Google</strong>, solo si conectás tu cuenta de Google: tu correo de Google, y los permisos descritos en la sección 2.</li>
+  </ul>
+
+  <h2>2. Cómo usamos los permisos de Google</h2>
+  <p>Al conectar tu cuenta, DocuKids pide únicamente estos permisos:</p>
+  <ul>
+    <li><strong>Google Drive (<code>drive.file</code>):</strong> para crear la carpeta “Docukids” y guardar ahí los documentos que subís. Solo accede a los archivos que crea la propia app; no ve el resto de tu Drive.</li>
+    <li><strong>Google Calendar (<code>calendar.events</code>):</strong> para crear, modificar y borrar los eventos de los turnos que agendás en la app.</li>
+    <li><strong>Gmail (<code>gmail.send</code>):</strong> para enviarte avisos por correo (por ejemplo, un documento próximo a vencer). Solo envía mensajes; no lee tu bandeja de entrada.</li>
+    <li><strong>Correo básico (<code>openid</code>, <code>email</code>):</strong> para saber qué cuenta de Google conectaste.</li>
+  </ul>
+  <p>El uso que DocuKids hace de la información recibida de las APIs de Google cumple con la
+  <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>,
+  incluidos los requisitos de uso limitado. Usamos los datos de Google solo para ofrecer las funciones descritas,
+  no los vendemos, no los usamos para publicidad y no los compartimos con terceros, salvo lo indicado en la sección 3.</p>
+
+  <h2>3. Con quién se procesan los datos</h2>
+  <p>Para funcionar, la app usa estos proveedores:</p>
+  <ul>
+    <li><strong>Supabase:</strong> autenticación y base de datos.</li>
+    <li><strong>Render y Vercel:</strong> alojamiento del servidor y de la página web.</li>
+    <li><strong>Google Gemini:</strong> cuando subís un documento, se envía el archivo para leer automáticamente su fecha de vencimiento.</li>
+    <li><strong>OpenStreetMap (Nominatim):</strong> para buscar el lugar de un turno, se envía el texto que escribís.</li>
+  </ul>
+
+  <h2>4. Familias</h2>
+  <p>Si invitás a otra persona a tu familia dentro de la app, esa persona podrá ver y editar los hijos, documentos y turnos
+  compartidos, y se usará la cuenta de Google del titular para guardarlos. Podés quitar a un miembro o disolver la familia cuando quieras.</p>
+
+  <h2>5. Datos de menores</h2>
+  <p>DocuKids está pensada para madres, padres y tutores adultos. Los datos de los niños los carga el adulto responsable
+  y se usan solo para organizar sus documentos y turnos. Los niños no crean cuentas propias.</p>
+
+  <h2>6. Cuánto tiempo guardamos los datos y cómo borrarlos</h2>
+  <ul>
+    <li>Guardamos tus datos mientras tu cuenta exista.</li>
+    <li>Podés eliminar tu cuenta desde <strong>Ajustes</strong> en la app: se borran tus hijos, documentos y turnos de nuestra base y tu usuario. Podés elegir si querés enviar también la carpeta “Docukids” de tu Drive a la papelera. Los eventos de Calendar no se borran automáticamente.</li>
+    <li>Podés revocar el acceso de DocuKids en cualquier momento desde
+    <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</li>
+  </ul>
+
+  <h2>7. Seguridad</h2>
+  <p>Las comunicaciones usan conexión cifrada (HTTPS) y la base de datos aplica seguridad por filas, de modo que cada familia solo accede a sus propios datos.</p>
+
+  <h2>8. Contacto</h2>
+  <p>Para consultas o pedidos sobre tus datos, escribinos a
+  <a href="mailto:docukids@gmail.com">docukids@gmail.com</a>.</p>
+
+  <h2>9. Cambios</h2>
+  <p>Si actualizamos esta política, cambiaremos la fecha de arriba.</p>
+</div>
+</main>
+</body>
+</html>
