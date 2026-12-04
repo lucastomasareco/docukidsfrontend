@@ -1,8 +1,10 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { useEffect } from 'react';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import { useAyuda } from '../context/AyudaContext';
 import { AYUDAS } from '../lib/ayudas';
+import { colorConOpacidad } from '../lib/fechas';
 
 const TEXTO = '#1F1F1F';
 const TEXTO_SUAVE = '#3F3F3F';
@@ -17,6 +19,37 @@ export default function PanelAyuda() {
   const { pantalla, abierta, alternar } = useAyuda();
   const { height } = useWindowDimensions();
 
+  // Misma barra de desplazamiento fina y del color del tema que usa la lista de turnos del calendario
+  // (solo web). Como este panel es uno solo para todas las pantallas, sirve para todas las guías.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const ID = 'estilo-barra-ayuda';
+    let el = document.getElementById(ID) as HTMLStyleElement | null;
+    if (!el) {
+      el = document.createElement('style');
+      el.id = ID;
+      document.head.appendChild(el);
+    }
+    const pulgar = colorConOpacidad(tema.primary, 0.75);
+    const pulgarHover = tema.primary;
+    el.textContent = `
+      #scroll-ayuda { scrollbar-gutter: stable; }
+      #scroll-ayuda::-webkit-scrollbar { width: 10px; }
+      #scroll-ayuda::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+      #scroll-ayuda::-webkit-scrollbar-thumb {
+        background-color: ${pulgar};
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        min-height: 48px;
+      }
+      #scroll-ayuda::-webkit-scrollbar-thumb:hover { background-color: ${pulgarHover}; background-clip: padding-box; }
+      @supports not selector(::-webkit-scrollbar) {
+        #scroll-ayuda { scrollbar-width: thin; scrollbar-color: ${pulgar} transparent; }
+      }
+    `;
+  }, [tema.primary]);
+
   if (!abierta || !pantalla) return null;
   const ayuda = AYUDAS[pantalla];
 
@@ -27,8 +60,8 @@ export default function PanelAyuda() {
         <Pressable style={styles.fondo} onPress={alternar} accessibilityLabel="Cerrar la guía" />
 
         <View style={[styles.tarjeta, { backgroundColor: FONDO_AYUDA, borderColor: tema.primary, maxHeight: height * 0.8 }]}>
-          {/* ScrollView por si la letra del teléfono está en "grande". */}
-          <ScrollView showsVerticalScrollIndicator={false}>
+          {/* ScrollView por si la letra del teléfono está en "grande" o la pantalla es baja. */}
+          <ScrollView nativeID="scroll-ayuda" showsVerticalScrollIndicator={Platform.OS === 'web'}>
             <View style={styles.cabecera}>
               <View style={[styles.circulo, { backgroundColor: tema.primary }]}>
                 <Ionicons name="help" size={22} color={TEXTO} />
