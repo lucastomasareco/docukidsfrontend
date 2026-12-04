@@ -645,8 +645,23 @@ export default function Calendario() {
     <LinearGradient colors={tema.backgroundGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.container}>
       {esAncho ? (
         <View style={styles.filaSuperior}>
-          <View style={{ width: anchoColCalendario }}>
-            <SelectorHijo />
+          <View style={[styles.filaSelector, { width: anchoColCalendario }]}>
+            <View style={styles.selectorEncogible}>
+              <SelectorHijo />
+            </View>
+            {/* PC / portátil: el botón "Agendar turno" va al lado del selector (en el celular queda el + flotante). */}
+            {!mostrarFormulario && (
+              <TouchableOpacity
+                style={[styles.botonAgendar, { backgroundColor: tema.primary, borderColor: tema.primary }]}
+                onPress={() => abrirFormulario()}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Agendar turno"
+              >
+                <Text style={styles.botonAgendarMas}>+</Text>
+                <Text style={styles.botonAgendarTexto}>Agendar turno</Text>
+              </TouchableOpacity>
+            )}
           </View>
           {cajaBuscador}
         </View>
@@ -1031,7 +1046,7 @@ export default function Calendario() {
         </FormularioSuperior>
       )}
 
-      {!mostrarFormulario && (
+      {!mostrarFormulario && !esAncho && (
         <TouchableOpacity style={[styles.fab, { backgroundColor: tema.primary }]} onPress={() => abrirFormulario()}>
           <Text style={styles.fabTexto}>+</Text>
         </TouchableOpacity>
@@ -1070,6 +1085,12 @@ const styles = StyleSheet.create({
   },
   // Pantalla ancha: fila de arriba = [selector de hijo (ancho del calendario)] [buscador].
   filaSuperior: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  // PC: selector de hijo + botón "Agendar turno" en la misma fila, sobre la columna del calendario.
+  filaSelector: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  selectorEncogible: { flexShrink: 1, minWidth: 0 },
+  botonAgendar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1.5, marginBottom: 12, flexShrink: 0 },
+  botonAgendarMas: { fontSize: 20, lineHeight: 22, fontWeight: 'bold', color: '#1F1F1F' },
+  botonAgendarTexto: { fontSize: 16, fontWeight: 'bold', color: '#1F1F1F' },
   // Botón "Editar" (solo PC): mismo borde del tema que los chips de carpeta.
   botonEditar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 10, marginRight: 8, borderRadius: 10, borderWidth: 1.5 },
   // Botoncito 📋 de la tarjeta: copia el turno como texto para WhatsApp.
