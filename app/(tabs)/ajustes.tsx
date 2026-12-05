@@ -55,10 +55,6 @@ function Seccion({
   );
 }
 
-// Mostrar el correo de la cuenta de Google conectada en la tarjeta de Google.
-// Si más adelante hay que quitarlo, alcanza con poner esto en false.
-const MOSTRAR_CORREO_GOOGLE = true;
-
 export default function Ajustes() {
   const { cerrarSesion, eliminarCuenta, cambiarContrasena, session } = useAuth();
   const { temaId, tema, cambiarTema } = useTheme();
@@ -679,13 +675,14 @@ export default function Ajustes() {
               <TarjetaError variante="compacta" error={errorEstado} onReintentar={verificarConexion} />
             </View>
           ) : (
-            <Text style={styles.estadoGoogle}>
-              {conectado === null
-                ? `${esMiembro ? 'Google del titular' : 'Google'}: comprobando…`
-                : conectado
-                  ? `${esMiembro ? 'Google del titular' : 'Google'}: ✅ ${MOSTRAR_CORREO_GOOGLE && correoGoogle ? correoGoogle : 'Conectado'}`
+            // Con Google conectado no se muestra ninguna línea (ni el ✅ ni el correo): solo se avisa si falta conectar.
+            conectado !== true && (
+              <Text style={styles.estadoGoogle}>
+                {conectado === null
+                  ? `${esMiembro ? 'Google del titular' : 'Google'}: comprobando…`
                   : `${esMiembro ? 'Google del titular' : 'Google'}: ⚠️ No conectado`}
-            </Text>
+              </Text>
+            )
           )}
           {esMiembro ? (
             <Text style={styles.ayudaAncha}>
